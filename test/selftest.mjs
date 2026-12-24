@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, readFile, stat, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import { cleanCostMeterStats, pruneLedgerStats } from '../cost-cleanup.js'
-import { planDeletion, executeDeletion, resolveConfig, locateSessionArtifacts } from '../index.js'
+import { apply, inject, DELETE_PATH, SCRATCH_PATH, planDeletion, executeDeletion, resolveConfig, locateSessionArtifacts } from '../index.js'
 import { ensureScratchWorkspace, resolveScratchConfig } from '../scratch-workspace.js'
 
 const DIR = await mkdtemp(join(tmpdir(), 'dsh-session-toolkit-test-'))
@@ -244,6 +245,84 @@ await test('ensureScratchWorkspace can be disabled and reports a missing registr
   assert.equal(defaults.enabled, true)
   assert.equal(defaults.title, '临时对话')
   assert.ok(defaults.path.endsWith(join('Documents', 'deepseek-harness', '临时对话')))
+})
+
+await test('apply routes use DSH 0.3 webserver auth and handlers do not require the removed connection fence', async () => {
+  const home = join(DIR, 'apply-home')
+  const scratchPath = join(home, 'scratch')
+  const records = new Map()
+  const created = []
+  const registry = {
+    async resolveByPath(path) { return records.get(path) },
+    async create(path, title) {
+      created.push([path, title])
+      const workspace = { id: 'ws-scratch-apply', path, title }
+      records.set(path, workspace)
+      return workspace
+    },
+  }
+  const routes = new Map()
+  const disposers = []
+  const ctx = {
+    get(name) { return name === 'workspaceRegistry' ? registry : undefined },
+    effect(fn) { disposers.push(fn()); return () => {} },
+    logger: { info() {}, warn() {} },
+    webServer: { register(route) { routes.set(route.path, route); return () => {} } },
+  }
+  assert.deepEqual(inject, ['webServer'])
+  apply(ctx, { dshHome: home, scratchWorkspace: { path: scratchPath, title: '临时对话' } })
+
+  const del = routes.get(DELETE_PATH)
+  const scratch = routes.get(SCRATCH_PATH)
+  assert.ok(del, 'delete route registered')
+  assert.ok(scratch, 'scratch route registered')
+  for (const route of [del, scratch]) {
+    assert.equal(route.kind, 'exact')
+    assert.equal(route.auth, 'required', 'webserver enforces authentication, Host/Origin and cookie policy')
+    assert.equal(typeof route.handler, 'function')
+  }
+
+  const fakeRes = () => {
+    const headers = {}
+    return {
+      statusCode: 0,
+      body: '',
+      headers,
+      setHeader(name, value) { headers[name.toLowerCase()] = value },
+      end(chunk) { if (chunk !== undefined) this.body += chunk },
+    }
+  }
+  const call = async (route, method, body) => {
+    const req = Readable.from(body === undefined ? [] : [Buffer.from(body)])
+    req.method = method
+    req.headers = { 'content-type': 'application/json' }
+    const res = fakeRes()
+    await route.handler(req, res)
+    return { status: res.statusCode, headers: res.headers, json: res.body === '' ? undefined : JSON.parse(res.body) }
+  }
+
+  const status = await call(scratch, 'GET')
+  assert.equal(status.status, 200)
+  assert.equal(status.json.ok, true)
+  assert.equal(status.json.enabled, true)
+  assert.equal(status.json.workspaceId, 'ws-scratch-apply')
+  assert.deepEqual(created, [[scratchPath, '临时对话']])
+
+  const wrongMethod = await call(scratch, 'POST')
+  assert.equal(wrongMethod.status, 405)
+  assert.equal(wrongMethod.headers.allow, 'GET')
+
+  // An authenticated request with a malformed body must reach the handler and
+  // receive its JSON 400. Before the DSH 0.3 auth fix this threw inside the
+  // handler and the webserver answered a bare, message-less 400.
+  const malformed = await call(del, 'POST', '{}')
+  assert.equal(malformed.status, 400)
+  assert.equal(malformed.json.ok, false)
+  assert.equal(malformed.json.code, 'invalid-request')
+
+  const deleteWrongMethod = await call(del, 'GET')
+  assert.equal(deleteWrongMethod.status, 405)
+  assert.equal(deleteWrongMethod.headers.allow, 'POST')
 })
 
 await rm(DIR, { recursive: true, force: true })

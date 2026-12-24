@@ -2,7 +2,7 @@
  * Host half of `dsh-session-toolkit` (fork of `@fufu1437/dsh-delete-chat` for DSH 0.3).
  *
  * One operation — *thoroughly delete one conversation* — behind one
- * connection-fenced HTTP route the browser half calls:
+ * browser-facing HTTP route the browser half calls:
  *
  * - `POST /dsh-session-toolkit/delete` performs the deletion and returns a
  *   per-artifact report.
@@ -57,8 +57,8 @@ import { ensureScratchWorkspace, resolveScratchConfig } from './scratch-workspac
 /** Cordis function-plugin name. */
 export const name = 'dsh-session-toolkit'
 
-/** The route carrier and the trust fence that guards every route. */
-export const inject = ['webServer', 'connection']
+/** The route carrier; `auth: 'required'` delegates the trust fence to DSH's webserver. */
+export const inject = ['webServer']
 
 /** Route prefix owned by this plugin. */
 const ROUTE_PREFIX = '/dsh-session-toolkit'
@@ -1001,11 +1001,6 @@ async function pruneLlmUploadCache(config, attachmentIds, deleted, warnings) {
 /* HTTP surface                                                                */
 /* -------------------------------------------------------------------------- */
 
-/** @param ctx - Host context. @returns the composition's connection service. */
-function connectionOf(ctx) {
-  return Reflect.get(ctx, 'connection')
-}
-
 /**
  * @param res - response.
  * @param status - HTTP status.
@@ -1117,13 +1112,8 @@ export function apply(ctx, config) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: SCRATCH_PATH,
+    auth: 'required',
     handler: async (req, res) => {
-      const rejection = connectionOf(ctx).requestRejection(req)
-      if (rejection !== undefined) {
-        res.statusCode = rejection
-        res.end()
-        return
-      }
       if (req.method !== 'GET') {
         sendMethodNotAllowed(res, 'GET')
         return
@@ -1136,13 +1126,8 @@ export function apply(ctx, config) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: DELETE_PATH,
+    auth: 'required',
     handler: async (req, res) => {
-      const rejection = connectionOf(ctx).requestRejection(req)
-      if (rejection !== undefined) {
-        res.statusCode = rejection
-        res.end()
-        return
-      }
       if (req.method !== 'POST') {
         sendMethodNotAllowed(res, 'POST')
         return

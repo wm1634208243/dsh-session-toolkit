@@ -1,0 +1,7 @@
+# Bundle layer of dsh-session-toolkit.
+#
+# One Host row serves the fenced deletion route; the package's `dsh.client`
+# section composes the browser half that renders the sidebar action.
+- insert:
+    - id: dsh-session-toolkit
+      name: 'dsh-session-toolkit'

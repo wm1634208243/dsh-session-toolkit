@@ -1,0 +1,76 @@
+{
+  "name": "dsh-session-toolkit",
+  "version": "0.3.0",
+  "description": "DeepSeek Harness conversation toolkit: permanently delete a conversation and all its local data (including cost-meter statistics), and auto-provision a scratch workspace for quick chats. Fork of @fufu1437/dsh-delete-chat for DSH 0.3.",
+  "type": "module",
+  "license": "MIT",
+  "author": "wm1634208243; based on @fufu1437/dsh-delete-chat",
+  "homepage": "https://github.com/wm1634208243/dsh-session-toolkit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wm1634208243/dsh-session-toolkit.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-bundle",
+    "cordis",
+    "privacy",
+    "delete",
+    "session",
+    "workspace",
+    "scratch",
+    "temporary"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cost-cleanup": "./cost-cleanup.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "client.js",
+    "cost-cleanup.js",
+    "scratch-workspace.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=20",
+    "dsh": "*"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    },
+    "compatibility": {
+      "dsh": "*",
+      "dshReleases": {
+        "0.3.0-rc.5": "compatible"
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check cost-cleanup.js && node --check scratch-workspace.js",
+    "test": "node test/selftest.mjs && node test/client-smoke.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/wm1634208243/dsh-session-toolkit/issues"
+  }
+}

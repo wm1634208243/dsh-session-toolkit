@@ -79,10 +79,10 @@ The same address works as the `install_bundle` tool's `target`:
 { "target": "https://github.com/wm1634208243/dsh-session-toolkit" }
 ```
 
-A pinned v0.3.0 tarball is also available:
+A pinned v0.3.1 tarball is also available:
 
 ```
-https://github.com/wm1634208243/dsh-session-toolkit/releases/download/v0.3.0/dsh-session-toolkit-0.3.0.tgz
+https://github.com/wm1634208243/dsh-session-toolkit/releases/download/v0.3.1/dsh-session-toolkit-0.3.1.tgz
 ```
 
 Refresh or restart DSH when prompted. On first load the plugin creates the

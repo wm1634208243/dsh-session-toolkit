@@ -73,10 +73,10 @@ https://github.com/wm1634208243/dsh-session-toolkit
 { "target": "https://github.com/wm1634208243/dsh-session-toolkit" }
 ```
 
-或使用对应的固定版本 tarball（v0.3.0）：
+或使用对应的固定版本 tarball（v0.3.1）：
 
 ```
-https://github.com/wm1634208243/dsh-session-toolkit/releases/download/v0.3.0/dsh-session-toolkit-0.3.0.tgz
+https://github.com/wm1634208243/dsh-session-toolkit/releases/download/v0.3.1/dsh-session-toolkit-0.3.1.tgz
 ```
 
 安装后按提示刷新或重启 DSH。首次加载时插件会自动创建临时工作区目录并注册「临时对话」工作区。

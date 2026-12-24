@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Conversation Deletion",
-    "description": "Permanently delete one conversation and every local copy of its data: session log, projection cache, workspace entries, spill files, and unreferenced attachments."
+    "title": "Session Toolkit",
+    "description": "Auto-provisions a scratch workspace for quick chats, and permanently deletes conversations with all local data and cost-meter records."
   }
 }

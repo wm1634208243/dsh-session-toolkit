@@ -85,3 +85,27 @@ assert.equal(dialog.type.name, 'ConfirmDialog')
 assert.equal(dialog.props.request.sessionId, 'session-00000000-0000-4000-8000-000000000000')
 assert.equal(dialog.props.request.displayTitle, 'Demo')
 console.log('ok - client registers scratch shortcut, delete menu and overlay with DSH 0.3 slot contract')
+
+// scratchWorkspace.button=false hides the footer shortcut while the workspace stays usable.
+globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, enabled: true, button: false, workspaceId: 'ws-scratch', path: '/tmp/scratch', title: '临时对话' }) })
+const hiddenSlots = []
+const hiddenCtx = {
+  effect(fn) { return fn() },
+  locale: ctx.locale,
+  uiWorkspace: ctx.uiWorkspace,
+  slots: {
+    inject(name, generate) { for (let step = generate(); !step.done; step = generate && step.next()) { if (step.value !== undefined) break } },
+    register(options, component) { hiddenSlots.push({ options, component }); return () => {} },
+  },
+}
+// Use the same well-formed collector as above.
+hiddenCtx.slots.inject = (name, generate) => {
+  const iterator = generate()
+  for (let step = iterator.next(); !step.done; step = iterator.next()) assert.equal(typeof step.value, 'function')
+}
+const hiddenPlugin = mod.factory(name => name === 'react' ? React : (() => { throw new Error('unexpected require: ' + name) })())
+hiddenPlugin.apply(hiddenCtx)
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(hiddenSlots[0].component({ wide: true, t: key => key }), null, 'button hidden when config requests it')
+assert.ok(hiddenSlots.some(s => s.options.name === 'sidebar.workspaces.session.menu.item'), 'other features remain registered')
+console.log('ok - scratchWorkspace.button=false hides only the footer shortcut')

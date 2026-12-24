@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-toolkit",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "DeepSeek Harness conversation toolkit: permanently delete a conversation and all its local data (including cost-meter statistics), and auto-provision a scratch workspace for quick chats. Fork of @fufu1437/dsh-delete-chat for DSH 0.3.",
   "type": "module",
   "license": "MIT",

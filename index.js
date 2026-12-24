@@ -1075,6 +1075,7 @@ export function apply(ctx, config) {
   let disposed = false
   let scratchStatus = {
     enabled: false,
+    button: resolved.scratchWorkspace.button !== false,
     workspaceId: null,
     path: resolved.scratchWorkspace.path,
     title: resolved.scratchWorkspace.title,
@@ -1098,6 +1099,7 @@ export function apply(ctx, config) {
     } catch (error) {
       scratchStatus = {
         enabled: false,
+        button: resolved.scratchWorkspace.button !== false,
         workspaceId: null,
         path: resolved.scratchWorkspace.path,
         title: resolved.scratchWorkspace.title,

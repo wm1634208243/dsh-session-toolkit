@@ -27,7 +27,10 @@ renamed because its scope is wider than deletion.
   reusable blank session. Only the icon is shown when the sidebar is collapsed.
 - The scratch workspace's own **New session** button works identically.
 - Set `scratchWorkspace: false` in the plugin config to turn auto-provisioning
-  off. Optional fields: `scratchWorkspace.enabled`, `.path`, `.title`.
+  off. Optional fields: `scratchWorkspace.enabled`, `.path`, `.title`, `.button`.
+- `scratchWorkspace.button: false` hides only the sidebar footer shortcut; the
+  scratch workspace is still auto-provisioned and can still be picked for a new
+  session from the workspace row (default `true`). Restart DSH after changing it.
 
 ## Thorough deletion
 

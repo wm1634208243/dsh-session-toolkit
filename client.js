@@ -189,7 +189,7 @@ window.__ModuleLoader__.load({
 
     /** Observable state of the auto-provisioned scratch workspace. */
     const scratchStore = (() => {
-      let snapshot = { ready: false, enabled: false, workspaceId: null, title: '临时对话' }
+      let snapshot = { ready: false, enabled: false, button: true, workspaceId: null, title: '临时对话' }
       const subscribers = new Set()
       return {
         read: () => snapshot,
@@ -434,12 +434,13 @@ window.__ModuleLoader__.load({
               scratchStore.write({
                 ready: true,
                 enabled: payload?.enabled === true,
+                button: payload?.button !== false,
                 workspaceId: typeof payload?.workspaceId === 'string' ? payload.workspaceId : null,
                 title: typeof payload?.title === 'string' ? payload.title : '临时对话',
               })
             } catch (error) {
               if (stopped) return
-              scratchStore.write({ ready: true, enabled: false, workspaceId: null })
+              scratchStore.write({ ready: true, enabled: false, button: false, workspaceId: null })
               console.warn('dsh-session-toolkit: scratch workspace status failed', error)
             }
           }
@@ -450,7 +451,7 @@ window.__ModuleLoader__.load({
         /** One-click "临时对话": opens the scratch workspace's reusable blank session. */
         const ScratchChatButton = ({ wide, t }) => {
           const scratch = React.useSyncExternalStore(scratchStore.subscribe, scratchStore.read, scratchStore.read)
-          if (!scratch.ready || !scratch.enabled || typeof scratch.workspaceId !== 'string') return null
+          if (!scratch.ready || !scratch.enabled || scratch.button === false || typeof scratch.workspaceId !== 'string') return null
           const translate = translator(t)
           const label = translate('scratch.button')
           const aria = translate('scratch.aria')

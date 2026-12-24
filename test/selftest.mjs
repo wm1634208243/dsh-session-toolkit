@@ -243,8 +243,21 @@ await test('ensureScratchWorkspace can be disabled and reports a missing registr
   assert.match(missing.error, /workspaceRegistry is unavailable/)
   const defaults = resolveScratchConfig({})
   assert.equal(defaults.enabled, true)
+  assert.equal(defaults.button, true)
   assert.equal(defaults.title, '临时对话')
   assert.ok(defaults.path.endsWith(join('Documents', 'deepseek-harness', '临时对话')))
+
+  const hiddenButton = resolveScratchConfig({ scratchWorkspace: { button: false } })
+  assert.equal(hiddenButton.enabled, true, 'workspace provisioning stays enabled')
+  assert.equal(hiddenButton.button, false, 'only the sidebar shortcut is hidden')
+  const hiddenReport = await ensureScratchWorkspace({
+    get: () => ({
+      async resolveByPath() { return { id: 'ws-keep', path: join(home, 'keep'), title: '临时对话' } },
+      async create() { throw new Error('existing registration should be reused') },
+    }),
+  }, resolveConfig({ dshHome: home, scratchWorkspace: { path: join(home, 'keep'), button: false } }))
+  assert.equal(hiddenReport.enabled, true)
+  assert.equal(hiddenReport.button, false)
 })
 
 await test('apply routes use DSH 0.3 webserver auth and handlers do not require the removed connection fence', async () => {
@@ -305,6 +318,7 @@ await test('apply routes use DSH 0.3 webserver auth and handlers do not require 
   assert.equal(status.status, 200)
   assert.equal(status.json.ok, true)
   assert.equal(status.json.enabled, true)
+  assert.equal(status.json.button, true)
   assert.equal(status.json.workspaceId, 'ws-scratch-apply')
   assert.deepEqual(created, [[scratchPath, '临时对话']])
 

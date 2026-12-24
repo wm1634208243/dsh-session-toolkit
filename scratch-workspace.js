@@ -42,7 +42,11 @@ export function resolveScratchConfig(config) {
       ? raw.scratchTitle
       : DEFAULT_SCRATCH_TITLE
   const enabled = scratch.enabled === false || raw.scratchWorkspace === false ? false : true
-  return { enabled, path, title }
+  // `button` only controls the sidebar footer shortcut. Disabling it keeps
+  // the scratch workspace provisioned and selectable from the normal
+  // workspace "new session" flow.
+  const button = scratch.button === false || raw.scratchButton === false ? false : true
+  return { enabled, path, title, button }
 }
 
 /**
@@ -54,15 +58,15 @@ export function resolveScratchConfig(config) {
  *
  * @param ctx - Host context exposing `get('workspaceRegistry')`.
  * @param config - resolved plugin config from `resolveConfig`.
- * @returns status for the client (`enabled`, `workspaceId`, `path`, `title`)
+ * @returns status for the client (`enabled`, `button`, `workspaceId`, `path`, `title`)
  *   or `enabled: false` with an `error` when it cannot be provided.
  */
 export async function ensureScratchWorkspace(ctx, config) {
   const scratch = config?.scratchWorkspace ?? resolveScratchConfig(config)
-  if (!scratch.enabled) return { enabled: false, workspaceId: null, path: scratch.path, title: scratch.title }
+  if (!scratch.enabled) return { enabled: false, button: scratch.button !== false, workspaceId: null, path: scratch.path, title: scratch.title }
   const registry = typeof ctx?.get === 'function' ? ctx.get('workspaceRegistry') : undefined
   if (registry === undefined || typeof registry.create !== 'function') {
-    return { enabled: false, workspaceId: null, path: scratch.path, title: scratch.title, error: 'workspaceRegistry is unavailable' }
+    return { enabled: false, button: scratch.button !== false, workspaceId: null, path: scratch.path, title: scratch.title, error: 'workspaceRegistry is unavailable' }
   }
 
   await mkdir(scratch.path, { recursive: true })
@@ -75,6 +79,7 @@ export async function ensureScratchWorkspace(ctx, config) {
   if (workspace === undefined) workspace = await registry.create(scratch.path, scratch.title)
   return {
     enabled: true,
+    button: scratch.button !== false,
     workspaceId: String(workspace.id),
     path: workspace.path ?? scratch.path,
     title: typeof workspace.title === 'string' && workspace.title.length > 0 ? workspace.title : scratch.title,

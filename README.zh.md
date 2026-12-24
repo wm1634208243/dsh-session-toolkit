@@ -26,7 +26,11 @@ DeepSeek Harness（DSH）插件，原名 `dsh-session-delete-plus`。现在包�
       enabled: true
       path: /Users/you/Documents/deepseek-harness/临时对话
       title: 临时对话
+      button: false   # 可选：隐藏侧栏底部「临时对话」快捷按钮；工作区照常自动创建/保留
 ```
+
+- `button: false` 只隐藏侧栏底部快捷按钮，**不影响**临时对话工作区的自动创建与保留；之后仍可在「临时对话」工作区行点「新会话」或在新建会话时选到它。
+- 默认 `button: true`。改完重启 DSH 生效。
 
 ## 对话彻底删除
 
